@@ -1,0 +1,65 @@
+import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
+
+import { CONFIG } from '../global-config';
+
+// ----------------------------------------------------------------------
+
+const axiosInstance: AxiosInstance = axios.create({ baseURL: CONFIG.site.serverUrl, timeout: 60000 }); // 1 dakika
+
+
+// Token'ı dinamik olarak set etmek için fonksiyon
+export const setAuthToken = (token: string | null) => {
+  if (token) {
+    axiosInstance.defaults.headers.common['Authorization'] = `Bearer ${token}`;
+  } else {
+    delete axiosInstance.defaults.headers.common['Authorization'];
+  }
+};
+
+axiosInstance.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // CORS / network hatalarında response yoktur:
+    if (!error.response) {
+      // konsola ham objeyi atın:
+      // error.message, error.code ('ERR_NETWORK'), error.config, error.request vs.
+      console.error('AXIOS NETWORK/ CORS ERROR:', error.toJSON ? error.toJSON() : error);
+      return Promise.reject(error); // düz string yerine ham error'u fırlat
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default axiosInstance;
+
+// ----------------------------------------------------------------------
+
+export const fetcher = async (args: string | [string, AxiosRequestConfig]) => {
+  const [url, config] = Array.isArray(args) ? args : [args];
+  const res = await axiosInstance.get(url, { ...config });
+  return res.data;
+};
+
+// ----------------------------------------------------------------------
+
+export const endpoints = {
+  auth: {
+    signup: '/auth/signup/',
+    login: '/auth/login',
+    },
+  user: {
+    root: '/user/',
+    getUser: '/user/user/',
+    me: '/user/me/',
+    create: '/user/create/',
+  },
+  automation: {
+    root: '/automation/',
+    block: '/automation/block/',
+    connection: '/automation/connection/',
+    gallery: '/automation/gallery/',
+    executions: (id: string) => `/automation/${id}/executions/`,
+    blockExecutions: (id: string) => `/automation/executions/${id}/block-executions/`,
+  },
+
+};
