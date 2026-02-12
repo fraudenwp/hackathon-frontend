@@ -53,13 +53,13 @@ export const endpoints = {
     me: '/user/me/',
     create: '/user/create/',
   },
-  automation: {
-    root: '/automation/',
-    block: '/automation/block/',
-    connection: '/automation/connection/',
-    gallery: '/automation/gallery/',
-    executions: (id: string) => `/automation/${id}/executions/`,
-    blockExecutions: (id: string) => `/automation/executions/${id}/block-executions/`,
+  livekit: {
+    makeCall: '/livekit/make-call',
+    createRoom: '/livekit/rooms/create',
+    listRooms: '/livekit/rooms',
+    roomToken: (roomName: string) => `/livekit/rooms/${roomName}/token`,
+    deleteRoom: (roomName: string) => `/livekit/rooms/${roomName}`,
+    startAi: (roomName: string) => `/livekit/rooms/${roomName}/start-ai`,
+    stopAi: (roomName: string) => `/livekit/rooms/${roomName}/stop-ai`,
   },
-
 };
