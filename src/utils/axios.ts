@@ -62,4 +62,9 @@ export const endpoints = {
     startAi: (roomName: string) => `/livekit/rooms/${roomName}/start-ai`,
     stopAi: (roomName: string) => `/livekit/rooms/${roomName}/stop-ai`,
   },
+  document: {
+    upload: '/document/upload',
+    list: '/document/',
+    delete: (docId: string) => `/document/${docId}`,
+  },
 };
