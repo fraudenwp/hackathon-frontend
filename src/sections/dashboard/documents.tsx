@@ -7,21 +7,30 @@ import {
   Box,
   Button,
   Card,
+  Checkbox,
   Chip,
   CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   IconButton,
   List,
   ListItem,
+  ListItemButton,
   ListItemIcon,
   ListItemText,
   ListItemSecondaryAction,
   Stack,
+  Tooltip,
   Typography,
 } from '@mui/material';
 import { toast } from 'sonner';
 
 import { uploadDocument, listDocuments, deleteDocument } from 'src/actions/document';
+import { listAgents, getDocumentAgents, assignDocumentToAgents } from 'src/actions/agent';
 import type { DocumentItem } from 'src/types/document';
+import type { AgentItem } from 'src/types/agent';
 
 // ----------------------------------------------------------------------
 
@@ -40,6 +49,15 @@ export default function DocumentsView() {
   const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(true);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Agent assignment modal state
+  const [assignDialogOpen, setAssignDialogOpen] = useState(false);
+  const [assignDocId, setAssignDocId] = useState<string | null>(null);
+  const [assignDocName, setAssignDocName] = useState('');
+  const [allAgents, setAllAgents] = useState<AgentItem[]>([]);
+  const [selectedAgentIds, setSelectedAgentIds] = useState<string[]>([]);
+  const [loadingAgents, setLoadingAgents] = useState(false);
+  const [savingAssignment, setSavingAssignment] = useState(false);
 
   const fetchDocs = useCallback(async () => {
     try {
@@ -97,6 +115,47 @@ export default function DocumentsView() {
       toast.error(err.response?.data?.detail || 'Silinemedi');
     }
   }, []);
+
+  // Open agent assignment modal
+  const handleOpenAssign = useCallback(async (docId: string, docName: string) => {
+    setAssignDocId(docId);
+    setAssignDocName(docName);
+    setAssignDialogOpen(true);
+    setLoadingAgents(true);
+
+    try {
+      const [agentsRes, docAgents] = await Promise.all([
+        listAgents(),
+        getDocumentAgents(docId),
+      ]);
+      setAllAgents(agentsRes.agents);
+      setSelectedAgentIds(docAgents.map((a) => a.id));
+    } catch {
+      toast.error('Agentlar yüklenemedi');
+    } finally {
+      setLoadingAgents(false);
+    }
+  }, []);
+
+  const handleToggleAgent = useCallback((agentId: string) => {
+    setSelectedAgentIds((prev) =>
+      prev.includes(agentId) ? prev.filter((id) => id !== agentId) : [...prev, agentId]
+    );
+  }, []);
+
+  const handleSaveAssignment = useCallback(async () => {
+    if (!assignDocId) return;
+    try {
+      setSavingAssignment(true);
+      await assignDocumentToAgents(assignDocId, selectedAgentIds);
+      toast.success('Agent ataması kaydedildi');
+      setAssignDialogOpen(false);
+    } catch (err: any) {
+      toast.error(err.response?.data?.detail || 'Atama yapılamadı');
+    } finally {
+      setSavingAssignment(false);
+    }
+  }, [assignDocId, selectedAgentIds]);
 
   return (
     <Box sx={{ p: 3 }}>
@@ -195,6 +254,14 @@ export default function DocumentsView() {
                           size="small"
                           variant="outlined"
                         />
+                        <Tooltip title="Agent Ata">
+                          <IconButton
+                            size="small"
+                            onClick={() => handleOpenAssign(doc.id, doc.filename)}
+                          >
+                            <Icon icon="mdi:robot-outline" width={18} />
+                          </IconButton>
+                        </Tooltip>
                         <IconButton
                           edge="end"
                           size="small"
@@ -211,6 +278,72 @@ export default function DocumentsView() {
           )}
         </Stack>
       </Card>
+
+      {/* Agent Assignment Dialog */}
+      <Dialog
+        open={assignDialogOpen}
+        onClose={() => !savingAssignment && setAssignDialogOpen(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle>Agent Ata — {assignDocName}</DialogTitle>
+        <DialogContent>
+          {loadingAgents ? (
+            <Box sx={{ display: 'flex', justifyContent: 'center', py: 4 }}>
+              <CircularProgress />
+            </Box>
+          ) : allAgents.length === 0 ? (
+            <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
+              Henüz agent oluşturulmadı. Önce bir agent oluşturun.
+            </Typography>
+          ) : (
+            <List disablePadding>
+              {allAgents.map((agent) => {
+                const isSelected = selectedAgentIds.includes(agent.id);
+                return (
+                  <ListItemButton
+                    key={agent.id}
+                    onClick={() => handleToggleAgent(agent.id)}
+                    sx={{ borderRadius: 1 }}
+                  >
+                    <Checkbox
+                      checked={isSelected}
+                      disableRipple
+                      sx={{ mr: 1 }}
+                    />
+                    <ListItemText
+                      primary={agent.name}
+                      secondary={agent.description}
+                      secondaryTypographyProps={{
+                        noWrap: true,
+                        sx: { maxWidth: 300 },
+                      }}
+                    />
+                    <Chip
+                      label={agent.status === 'ready' ? 'Hazır' : agent.status === 'generating' ? 'Oluşturuluyor' : 'Hata'}
+                      color={agent.status === 'ready' ? 'success' : agent.status === 'generating' ? 'warning' : 'error'}
+                      size="small"
+                      variant="outlined"
+                    />
+                  </ListItemButton>
+                );
+              })}
+            </List>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setAssignDialogOpen(false)} disabled={savingAssignment}>
+            İptal
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleSaveAssignment}
+            disabled={savingAssignment || allAgents.length === 0}
+          >
+            {savingAssignment ? <CircularProgress size={20} /> : 'Kaydet'}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </Box>
   );
 }

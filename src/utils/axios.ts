@@ -67,4 +67,14 @@ export const endpoints = {
     list: '/document/',
     delete: (docId: string) => `/document/${docId}`,
   },
+  agent: {
+    create: '/agent/',
+    list: '/agent/',
+    detail: (id: string) => `/agent/${id}`,
+    update: (id: string) => `/agent/${id}`,
+    delete: (id: string) => `/agent/${id}`,
+    assignDocs: (id: string) => `/agent/${id}/documents`,
+    listDocs: (id: string) => `/agent/${id}/documents`,
+    byDocument: (docId: string) => `/agent/by-document/${docId}`,
+  },
 };

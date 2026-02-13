@@ -22,9 +22,9 @@ const SIDEBAR_WIDTH = 240;
 
 const NAV_ITEMS = [
   {
-    title: 'Sesli Araştırma',
-    path: paths.voice,
-    icon: 'solar:microphone-bold',
+    title: 'Agentlar',
+    path: paths.agents,
+    icon: 'mdi:robot-outline',
   },
   {
     title: 'Dökümanlar',
@@ -59,7 +59,7 @@ export default function Sidebar() {
 
       <List sx={{ px: 1.5 }}>
         {NAV_ITEMS.map((item) => {
-          const isActive = pathname === item.path;
+          const isActive = pathname === item.path || pathname.startsWith(`${item.path}/`);
           return (
             <ListItemButton
               key={item.path}

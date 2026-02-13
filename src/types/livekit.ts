@@ -3,6 +3,7 @@
 // ----------------------------------------------------------------------
 
 export interface MakeCallRequest {
+  agent_id?: string;
   system_prompt?: string;
   max_participants?: number;
   empty_timeout?: number;

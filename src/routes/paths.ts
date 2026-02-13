@@ -10,9 +10,11 @@ const ROOTS = {
 export const paths = {
   page404: '/error/404',
   page500: '/error/500',
-  dashboard: '/dashboard/voice',
+  dashboard: '/dashboard/agents',
   voice: '/dashboard/voice',
   documents: '/dashboard/documents',
+  agents: '/dashboard/agents',
+  agentDetail: (id: string) => `/dashboard/agents/${id}`,
   // AUTH
   auth: {
     signIn: `${ROOTS.AUTH}/sign-in`,
