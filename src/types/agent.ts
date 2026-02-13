@@ -46,3 +46,32 @@ export interface AgentUpdateRequest {
 export interface AgentDocumentAssignRequest {
   document_ids: string[];
 }
+
+// ----------------------------------------------------------------------
+// Conversation Types
+// ----------------------------------------------------------------------
+
+export interface ConversationMessage {
+  id: string;
+  role: 'user' | 'agent';
+  content: string;
+  timestamp: string;
+}
+
+export interface AgentConversation {
+  id: string;
+  room_name: string;
+  status: string;
+  started_at: string | null;
+  ended_at: string | null;
+  message_count: number;
+  messages: ConversationMessage[];
+}
+
+export interface ConversationPaginatedResponse {
+  conversations: AgentConversation[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}

@@ -66,6 +66,7 @@ export const endpoints = {
     upload: '/document/upload',
     list: '/document/',
     delete: (docId: string) => `/document/${docId}`,
+    view: (docId: string) => `/document/${docId}/view`,
   },
   agent: {
     create: '/agent/',
@@ -76,5 +77,9 @@ export const endpoints = {
     assignDocs: (id: string) => `/agent/${id}/documents`,
     listDocs: (id: string) => `/agent/${id}/documents`,
     byDocument: (docId: string) => `/agent/by-document/${docId}`,
+    conversations: (id: string) => `/agent/${id}/conversations`,
+  },
+  analytics: {
+    overview: '/analytics/overview',
   },
 };

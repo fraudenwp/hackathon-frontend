@@ -6,6 +6,7 @@ import type {
   AgentUpdateRequest,
   AgentDocumentAssignRequest,
   AgentDocumentItem,
+  ConversationPaginatedResponse,
 } from 'src/types/agent';
 
 export async function createAgent(data: AgentCreateData): Promise<AgentItem> {
@@ -54,4 +55,15 @@ export async function assignDocumentToAgents(
   agentIds: string[]
 ): Promise<void> {
   await axios.post(endpoints.agent.byDocument(documentId), { agent_ids: agentIds });
+}
+
+export async function getAgentConversations(
+  agentId: string,
+  page: number = 1,
+  pageSize: number = 10
+): Promise<ConversationPaginatedResponse> {
+  const res = await axios.get(endpoints.agent.conversations(agentId), {
+    params: { page, page_size: pageSize },
+  });
+  return res.data;
 }

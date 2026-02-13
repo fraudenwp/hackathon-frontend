@@ -6,7 +6,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <Box sx={{ display: 'flex' }}>
       <Sidebar />
-      <Box sx={{ flex: 1, ml: '240px' }}>{children}</Box>
+      <Box sx={{ flex: 1 }}>{children}</Box>
     </Box>
   );
 }

@@ -15,6 +15,7 @@ export const paths = {
   documents: '/dashboard/documents',
   agents: '/dashboard/agents',
   agentDetail: (id: string) => `/dashboard/agents/${id}`,
+  analytics: '/dashboard/analytics',
   // AUTH
   auth: {
     signIn: `${ROOTS.AUTH}/sign-in`,

@@ -3,10 +3,7 @@ import { Geist, Geist_Mono, Jost } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "src/auth/context/jwt/auth-provider";
 import CustomThemeProvider from "../theme/theme-provider";
-import { CONFIG } from "src/global-config";
 import { Toaster } from "sonner";
-
-
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,23 +28,33 @@ export default function RootLayout({
   return (
     <html lang="tr" className="dark" suppressHydrationWarning>
       <head>
-        {/* <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3650790263562653"
-     crossOrigin="anonymous"></script>
-        <meta name="google-adsense-account" content="ca-pub-3650790263562653"></meta> */}
-      <meta name="apple-mobile-web-app-title" content="resai" />
-      <link rel="icon" type="image/png" href="/resai-logo-1.png" />
-      <link rel="apple-touch-icon" href="/resai-logo-1.png" />
-      <link rel="preconnect" href={process.env.NEXT_PUBLIC_HOST_API} />
+        <meta name="apple-mobile-web-app-title" content="resai" />
+        <meta name="theme-color" content="#0a0a0f" />
+        <link rel="icon" type="image/png" href="/resai-logo-1.png" />
+        <link rel="apple-touch-icon" href="/resai-logo-1.png" />
+        <link rel="preconnect" href={process.env.NEXT_PUBLIC_HOST_API} />
       </head>
-      <body className={`${geistSans.variable} ${geistMono.variable} ${jost.variable}`} suppressHydrationWarning>
+      <body
+        className={`${geistSans.variable} ${geistMono.variable} ${jost.variable}`}
+        suppressHydrationWarning
+      >
         <AuthProvider>
           <CustomThemeProvider>
-                {children}
+            {children}
             <Toaster
               position="top-right"
               richColors
               closeButton
               duration={4000}
+              theme="dark"
+              toastOptions={{
+                style: {
+                  background: '#161622',
+                  border: '1px solid rgba(148, 163, 184, 0.08)',
+                  borderRadius: 12,
+                  color: '#f1f5f9',
+                },
+              }}
             />
           </CustomThemeProvider>
         </AuthProvider>
