@@ -10,6 +10,7 @@ export interface AgentItem {
   description: string;
   system_prompt: string;
   status: 'generating' | 'ready' | 'failed';
+  teaching_mode: 'default' | 'socratic';
   created_at: string;
   document_count: number;
 }
@@ -41,6 +42,7 @@ export interface AgentUpdateRequest {
   name?: string;
   description?: string;
   system_prompt?: string;
+  teaching_mode?: string;
 }
 
 export interface AgentDocumentAssignRequest {

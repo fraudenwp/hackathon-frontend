@@ -1,26 +1,36 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 import { Icon } from '@iconify/react';
 import {
   Box,
   Drawer,
+  IconButton,
   List,
   ListItemButton,
   ListItemIcon,
   ListItemText,
+  Stack,
   Typography,
 } from '@mui/material';
 
 import { paths } from 'src/routes/paths';
+import { useAuthContext } from 'src/auth/hooks';
+import { signOut } from 'src/auth/context/jwt/action';
 
 // ----------------------------------------------------------------------
 
 const SIDEBAR_WIDTH = 220;
 
 const NAV_ITEMS = [
+  {
+    title: 'Ana Sayfa',
+    path: paths.dashboardHome,
+    icon: 'solar:home-bold',
+    exact: true,
+  },
   {
     title: 'Agentlar',
     path: paths.agents,
@@ -40,6 +50,13 @@ const NAV_ITEMS = [
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { user } = useAuthContext();
+
+  const handleLogout = () => {
+    signOut();
+    router.push('/auth/sign-in');
+  };
 
   return (
     <Drawer
@@ -72,7 +89,9 @@ export default function Sidebar() {
 
       <List sx={{ px: 1, mt: 0.5 }}>
         {NAV_ITEMS.map((item) => {
-          const isActive = pathname === item.path || pathname.startsWith(`${item.path}/`);
+          const isActive = (item as any).exact
+            ? pathname === item.path
+            : pathname === item.path || pathname.startsWith(`${item.path}/`);
           return (
             <ListItemButton
               key={item.path}
@@ -128,6 +147,66 @@ export default function Sidebar() {
           );
         })}
       </List>
+
+      {/* User & Logout */}
+      <Box sx={{ mt: 'auto', px: 1.5, pb: 2 }}>
+        <Stack
+          direction="row"
+          alignItems="center"
+          spacing={1}
+          sx={{
+            px: 1.5,
+            py: 1,
+            borderRadius: '10px',
+            bgcolor: 'rgba(255, 255, 255, 0.03)',
+            border: '1px solid rgba(255, 255, 255, 0.04)',
+          }}
+        >
+          <Box
+            sx={{
+              width: 30,
+              height: 30,
+              borderRadius: '50%',
+              bgcolor: 'rgba(255, 255, 255, 0.08)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <Icon icon="solar:user-bold" width={16} color="#94a3b8" />
+          </Box>
+          <Typography
+            variant="body2"
+            sx={{
+              flex: 1,
+              fontSize: '0.8rem',
+              fontWeight: 500,
+              color: '#94a3b8',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {user?.username ?? '—'}
+          </Typography>
+          <IconButton
+            onClick={handleLogout}
+            size="small"
+            aria-label="Çıkış yap"
+            sx={{
+              color: '#64748b',
+              transition: 'all 0.2s ease',
+              '&:hover': {
+                color: '#f87171',
+                bgcolor: 'rgba(239, 68, 68, 0.1)',
+              },
+            }}
+          >
+            <Icon icon="solar:logout-2-bold" width={18} />
+          </IconButton>
+        </Stack>
+      </Box>
     </Drawer>
   );
 }

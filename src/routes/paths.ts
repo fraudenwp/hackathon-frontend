@@ -10,6 +10,7 @@ const ROOTS = {
 export const paths = {
   page404: '/error/404',
   page500: '/error/500',
+  dashboardHome: '/dashboard',
   dashboard: '/dashboard/agents',
   voice: '/dashboard/voice',
   documents: '/dashboard/documents',
