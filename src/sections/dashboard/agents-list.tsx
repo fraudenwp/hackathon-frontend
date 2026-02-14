@@ -73,11 +73,15 @@ export default function AgentsListView() {
     handleSubmit,
     reset,
     setValue,
+    watch,
     formState: { errors },
   } = useForm<AgentCreateData>({
     resolver: zodResolver(agentCreateSchema),
     defaultValues: { name: '', description: '' },
   });
+
+  const nameValue = watch('name');
+  const descriptionValue = watch('description');
 
   const fetchAgents = useCallback(async () => {
     try {
@@ -280,6 +284,7 @@ export default function AgentsListView() {
                 error={!!errors.name}
                 sx={{flexShrink:2}}
                 helperText={errors.name?.message}
+                InputLabelProps={{ shrink: !!nameValue }}
                 autoFocus
               />
               <TextField
@@ -291,6 +296,7 @@ export default function AgentsListView() {
                 {...register('description')}
                 error={!!errors.description}
                 helperText={errors.description?.message}
+                InputLabelProps={{ shrink: !!descriptionValue }}
               />
             </Stack>
           </DialogContent>
