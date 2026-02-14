@@ -57,11 +57,12 @@ const NAV_ITEMS = [
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user } = useAuthContext();
+  const { user, checkUserSession } = useAuthContext();
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     signOut();
-    router.push('/auth/sign-in');
+    await checkUserSession?.();
+    router.replace('/auth/sign-in');
   };
 
   return (

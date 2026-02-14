@@ -250,7 +250,7 @@ export default function HomeView() {
       {/* Agent selector — top right */}
       <Box sx={{ position: 'absolute', top: 24, right: 28 }}>
         {agentsLoading ? (
-          <CircularProgress size={20} sx={{ color: 'rgba(255,255,255,0.3)' }} />
+          <CircularProgress size={20} sx={{ color: 'rgba(255,255,255,1)' }} />
         ) : (
           <Chip
             label={selectedAgent?.name ?? 'Agent seç'}
@@ -376,7 +376,7 @@ export default function HomeView() {
           <Typography
             variant="body2"
             sx={{
-              color: 'rgba(255, 255, 255, 0.5)',
+              color: 'rgba(255, 255, 255, 1)',
               fontSize: '0.85rem',
               fontWeight: 500,
               mt: 1,
@@ -391,7 +391,7 @@ export default function HomeView() {
           <Typography
             variant="body2"
             sx={{
-              color: 'rgba(255, 255, 255, 0.25)',
+              color: 'rgba(255, 255, 255, 0.78)',
               fontSize: '0.75rem',
             }}
           >
@@ -480,7 +480,7 @@ export default function HomeView() {
             <Typography
               variant="caption"
               sx={{
-                color: 'rgba(255, 255, 255, 0.3)',
+                color: 'rgb(255, 255, 255)',
                 fontWeight: 600,
                 fontSize: '0.65rem',
                 letterSpacing: '0.08em',
@@ -503,7 +503,7 @@ export default function HomeView() {
                     px: 2,
                     py: 0.75,
                     borderRadius: 2,
-                    bgcolor: 'rgba(255, 255, 255, 0.03)',
+                    bgcolor: 'rgba(255, 255, 255, 0.25)',
                     border: '1px solid rgba(255, 255, 255, 0.04)',
                     width: 'fit-content',
                     maxWidth: '100%',
@@ -516,13 +516,13 @@ export default function HomeView() {
                         : 'solar:file-text-bold'
                     }
                     width={14}
-                    color="#475569"
+                    color="#ffffff"
                   />
                   <Typography
                     variant="body2"
                     sx={{
                       fontSize: '0.75rem',
-                      color: '#64748b',
+                      color: '#ffffff',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
