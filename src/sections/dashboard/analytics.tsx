@@ -90,7 +90,7 @@ export default function AnalyticsView() {
   return (
     <Box sx={{ p: 2.5 }}>
       <Stack spacing={2.5}>
-        <Typography variant="h5">Analytics</Typography>
+        <Typography variant="h5">İçgörüler</Typography>
 
         {/* Stat Cards */}
         <Grid container spacing={2}>

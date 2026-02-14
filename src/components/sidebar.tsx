@@ -32,6 +32,11 @@ const NAV_ITEMS = [
     exact: true,
   },
   {
+    title: 'İçgörüler',
+    path: paths.analytics,
+    icon: 'solar:chart-bold',
+  },
+  {
     title: 'Agentlar',
     path: paths.agents,
     icon: 'mdi:robot-outline',
@@ -46,11 +51,7 @@ const NAV_ITEMS = [
     path: paths.documents,
     icon: 'solar:document-bold',
   },
-  {
-    title: 'Analytics',
-    path: paths.analytics,
-    icon: 'solar:chart-bold',
-  },
+  
 ];
 
 export default function Sidebar() {

@@ -278,6 +278,7 @@ export default function AgentsListView() {
                 fullWidth
                 {...register('name')}
                 error={!!errors.name}
+                sx={{flexShrink:2}}
                 helperText={errors.name?.message}
                 autoFocus
               />

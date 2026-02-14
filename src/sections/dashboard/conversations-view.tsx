@@ -18,6 +18,7 @@ import { Icon } from '@iconify/react';
 
 import { getAllConversations, generateConversationSummary } from 'src/actions/agent';
 import type { AgentConversation } from 'src/types/agent';
+import MessageContent from 'src/components/message-content';
 
 const PAGE_SIZE = 10;
 
@@ -364,9 +365,7 @@ export default function ConversationsView() {
                                   >
                                     {m.role === 'user' ? 'Sen' : conv.agent_name || 'Agent'}
                                   </Typography>
-                                  <Typography variant="body2" sx={{ fontSize: '0.85rem' }}>
-                                    {m.content}
-                                  </Typography>
+                                  <MessageContent content={m.content} />
                                 </Box>
                               </Box>
                             ))}

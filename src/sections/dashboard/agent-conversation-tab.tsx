@@ -32,6 +32,7 @@ import type { MakeCallResponse } from 'src/types/livekit';
 import VoiceOrb from 'src/components/voice-orb';
 import FloatingTranscript from 'src/components/floating-transcript';
 import VisualPanel from 'src/components/visual-panel';
+import MessageContent from 'src/components/message-content';
 import type { TranscriptItem } from 'src/components/floating-transcript';
 
 // ----------------------------------------------------------------------
@@ -614,9 +615,7 @@ export default function AgentConversationTab({ agent }: Props) {
                                   >
                                     {m.role === 'user' ? 'Sen' : agent.name}
                                   </Typography>
-                                  <Typography variant="body2" sx={{ fontSize: '0.825rem' }}>
-                                    {m.content}
-                                  </Typography>
+                                  <MessageContent content={m.content} />
                                 </Box>
                               </Box>
                             ))}
