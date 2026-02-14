@@ -2,14 +2,14 @@
 
 import { useState, useEffect } from 'react';
 
-import { Box, IconButton, keyframes } from '@mui/material';
+import { Box, IconButton, Typography, keyframes } from '@mui/material';
 import { Icon } from '@iconify/react';
 
 // ----------------------------------------------------------------------
 
 const fadeIn = keyframes`
-  from { opacity: 0; transform: scale(0.92); }
-  to { opacity: 1; transform: scale(1); }
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
 `;
 
 const shimmer = keyframes`
@@ -17,12 +17,18 @@ const shimmer = keyframes`
   100% { background-position: 200% 0; }
 `;
 
+const pulse = keyframes`
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+`;
+
 interface VisualPanelProps {
   imageUrl: string | null;
+  isLoading?: boolean;
   onClose?: () => void;
 }
 
-export default function VisualPanel({ imageUrl, onClose }: VisualPanelProps) {
+export default function VisualPanel({ imageUrl, isLoading = false, onClose }: VisualPanelProps) {
   const [loaded, setLoaded] = useState(false);
   const [expanded, setExpanded] = useState(false);
 
@@ -30,12 +36,13 @@ export default function VisualPanel({ imageUrl, onClose }: VisualPanelProps) {
     setLoaded(false);
   }, [imageUrl]);
 
-  if (!imageUrl) return null;
+  // Don't render if nothing to show
+  if (!imageUrl && !isLoading) return null;
 
   return (
     <>
       {/* Expanded overlay */}
-      {expanded && (
+      {expanded && imageUrl && (
         <Box
           onClick={() => setExpanded(false)}
           sx={{
@@ -65,71 +72,122 @@ export default function VisualPanel({ imageUrl, onClose }: VisualPanelProps) {
         </Box>
       )}
 
-      {/* Inline panel */}
+      {/* Side panel — fixed right */}
       <Box
         sx={{
-          position: 'relative',
-          width: '100%',
-          maxWidth: 380,
-          borderRadius: 3,
-          overflow: 'hidden',
+          position: 'fixed',
+          top: 0,
+          right: 0,
+          width: { xs: '100%', sm: 400, md: 440 },
+          height: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          alignItems: 'center',
+          p: 3,
+          zIndex: 1200,
           animation: `${fadeIn} 0.4s ease`,
-          border: '1px solid rgba(56, 189, 248, 0.12)',
-          bgcolor: 'rgba(0, 0, 0, 0.3)',
-          cursor: 'zoom-in',
+          pointerEvents: 'none',
         }}
-        onClick={() => setExpanded(true)}
       >
-        {/* Loading shimmer */}
-        {!loaded && (
-          <Box
-            sx={{
-              width: '100%',
-              aspectRatio: '16/9',
-              background:
-                'linear-gradient(90deg, rgba(255,255,255,0.03) 25%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.03) 75%)',
-              backgroundSize: '200% 100%',
-              animation: `${shimmer} 1.5s infinite`,
-            }}
-          />
-        )}
-
         <Box
-          component="img"
-          src={imageUrl}
-          alt="AI Generated Visual"
-          onLoad={() => setLoaded(true)}
           sx={{
+            position: 'relative',
             width: '100%',
-            display: loaded ? 'block' : 'none',
+            maxWidth: 400,
             borderRadius: 3,
+            overflow: 'hidden',
+            border: '1px solid rgba(56, 189, 248, 0.12)',
+            bgcolor: 'rgba(0, 0, 0, 0.4)',
+            backdropFilter: 'blur(16px)',
+            cursor: imageUrl ? 'zoom-in' : 'default',
+            pointerEvents: 'auto',
+            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3)',
           }}
-        />
+          onClick={() => imageUrl && setExpanded(true)}
+        >
+          {/* Loading state */}
+          {(isLoading || !loaded) && (
+            <Box
+              sx={{
+                width: '100%',
+                aspectRatio: '16/10',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 2,
+                background:
+                  'linear-gradient(90deg, rgba(56,189,248,0.03) 25%, rgba(56,189,248,0.08) 50%, rgba(56,189,248,0.03) 75%)',
+                backgroundSize: '200% 100%',
+                animation: `${shimmer} 1.8s infinite`,
+              }}
+            >
+              {!imageUrl && (
+                <>
+                  <Icon
+                    icon="solar:gallery-bold-duotone"
+                    width={40}
+                    color="rgba(56, 189, 248, 0.5)"
+                    style={{ animation: `${pulse} 2s infinite` } as any}
+                  />
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      color: 'rgba(255, 255, 255, 0.4)',
+                      fontSize: '0.75rem',
+                      fontWeight: 500,
+                      animation: `${pulse} 2s infinite`,
+                    }}
+                  >
+                    Görsel oluşturuluyor…
+                  </Typography>
+                </>
+              )}
+            </Box>
+          )}
 
-        {/* Close button */}
-        {onClose && (
-          <IconButton
-            size="small"
-            onClick={(e) => {
-              e.stopPropagation();
-              onClose();
-            }}
-            sx={{
-              position: 'absolute',
-              top: 8,
-              right: 8,
-              bgcolor: 'rgba(0, 0, 0, 0.5)',
-              backdropFilter: 'blur(4px)',
-              color: '#94a3b8',
-              '&:hover': {
-                bgcolor: 'rgba(0, 0, 0, 0.7)',
-                color: '#f1f5f9',
-              },
-            }}
-          >
-            <Icon icon="solar:close-circle-bold" width={18} />
-          </IconButton>
-        )}
+          {/* Image */}
+          {imageUrl && (
+            <Box
+              component="img"
+              src={imageUrl}
+              alt="AI Generated Visual"
+              onLoad={() => setLoaded(true)}
+              sx={{
+                width: '100%',
+                display: loaded ? 'block' : 'none',
+                borderRadius: 3,
+              }}
+            />
+          )}
+
+          {/* Close button */}
+          {onClose && (
+            <IconButton
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                onClose();
+              }}
+              sx={{
+                position: 'absolute',
+                top: 8,
+                right: 8,
+                bgcolor: 'rgba(0, 0, 0, 0.5)',
+                backdropFilter: 'blur(4px)',
+                color: '#94a3b8',
+                pointerEvents: 'auto',
+                '&:hover': {
+                  bgcolor: 'rgba(0, 0, 0, 0.7)',
+                  color: '#f1f5f9',
+                },
+              }}
+            >
+              <Icon icon="solar:close-circle-bold" width={18} />
+            </IconButton>
+          )}
+        </Box>
       </Box>
     </>
   );

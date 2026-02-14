@@ -53,6 +53,7 @@ export default function AgentConversationTab({ agent }: Props) {
   const [callError, setCallError] = useState<string | null>(null);
   const [isMuted, setIsMuted] = useState(false);
   const [visualUrl, setVisualUrl] = useState<string | null>(null);
+  const [isVisualLoading, setIsVisualLoading] = useState(false);
   const [expandedConvId, setExpandedConvId] = useState<string | null>(null);
   const [generatingSummary, setGeneratingSummary] = useState<string | null>(null);
 
@@ -100,6 +101,7 @@ export default function AgentConversationTab({ agent }: Props) {
       setProcessingStatus(null);
       setIsMuted(false);
       setVisualUrl(null);
+      setIsVisualLoading(false);
       return;
     }
 
@@ -108,6 +110,7 @@ export default function AgentConversationTab({ agent }: Props) {
       setCallError(null);
       setTranscripts([]);
       setVisualUrl(null);
+      setIsVisualLoading(false);
 
       const data: MakeCallResponse = await makeCall({ agent_id: agent.id });
       roomNameRef.current = data.room_name;
@@ -134,6 +137,7 @@ export default function AgentConversationTab({ agent }: Props) {
         setAgentSpeaking(false);
         setProcessingStatus(null);
         setVisualUrl(null);
+        setIsVisualLoading(false);
         fetchConversations(1);
       });
 
@@ -142,8 +146,11 @@ export default function AgentConversationTab({ agent }: Props) {
         (payload: Uint8Array, _participant?: RemoteParticipant) => {
           try {
             const msg = JSON.parse(new TextDecoder().decode(payload));
-            if (msg.type === 'agent_visual' && msg.url) {
+            if (msg.type === 'agent_visual_loading') {
+              setIsVisualLoading(true);
+            } else if (msg.type === 'agent_visual' && msg.url) {
               setVisualUrl(msg.url);
+              setIsVisualLoading(false);
             } else if (msg.type === 'agent_status' && msg.status) {
               if (msg.status === '_done') {
                 setProcessingStatus(null);
@@ -395,9 +402,16 @@ export default function AgentConversationTab({ agent }: Props) {
             </Stack>
           )}
 
-          {/* Visual panel */}
-          {isConnected && visualUrl && (
-            <VisualPanel imageUrl={visualUrl} onClose={() => setVisualUrl(null)} />
+          {/* Visual panel (right side) */}
+          {isConnected && (visualUrl || isVisualLoading) && (
+            <VisualPanel
+              imageUrl={visualUrl}
+              isLoading={isVisualLoading}
+              onClose={() => {
+                setVisualUrl(null);
+                setIsVisualLoading(false);
+              }}
+            />
           )}
 
           {callError && (

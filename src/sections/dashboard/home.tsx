@@ -45,6 +45,7 @@ export default function HomeView() {
   const [transcripts, setTranscripts] = useState<TranscriptItem[]>([]);
   const [callError, setCallError] = useState<string | null>(null);
   const [visualUrl, setVisualUrl] = useState<string | null>(null);
+  const [isVisualLoading, setIsVisualLoading] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
 
   // Agent selection
@@ -104,6 +105,7 @@ export default function HomeView() {
       setAgentSpeaking(false);
       setProcessingStatus(null);
       setVisualUrl(null);
+      setIsVisualLoading(false);
       setIsMuted(false);
       return;
     }
@@ -146,8 +148,11 @@ export default function HomeView() {
         (payload: Uint8Array, _participant?: RemoteParticipant) => {
           try {
             const msg = JSON.parse(new TextDecoder().decode(payload));
-            if (msg.type === 'agent_visual' && msg.url) {
+            if (msg.type === 'agent_visual_loading') {
+              setIsVisualLoading(true);
+            } else if (msg.type === 'agent_visual' && msg.url) {
               setVisualUrl(msg.url);
+              setIsVisualLoading(false);
             } else if (msg.type === 'agent_status' && msg.status) {
               if (msg.status === '_done') {
                 setProcessingStatus(null);
@@ -463,9 +468,16 @@ export default function HomeView() {
           </Stack>
         )}
 
-        {/* Visual panel — shows AI-generated image */}
-        {visualUrl && (
-          <VisualPanel imageUrl={visualUrl} onClose={() => setVisualUrl(null)} />
+        {/* Visual panel — shows AI-generated image (right side) */}
+        {(visualUrl || isVisualLoading) && (
+          <VisualPanel
+            imageUrl={visualUrl}
+            isLoading={isVisualLoading}
+            onClose={() => {
+              setVisualUrl(null);
+              setIsVisualLoading(false);
+            }}
+          />
         )}
 
         {callError && (
