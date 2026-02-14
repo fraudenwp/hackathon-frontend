@@ -37,6 +37,11 @@ const NAV_ITEMS = [
     icon: 'mdi:robot-outline',
   },
   {
+    title: 'Konuşmalar',
+    path: paths.conversations,
+    icon: 'solar:chat-round-dots-bold',
+  },
+  {
     title: 'Dökümanlar',
     path: paths.documents,
     icon: 'solar:document-bold',

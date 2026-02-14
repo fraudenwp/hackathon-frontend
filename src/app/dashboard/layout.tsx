@@ -1,3 +1,5 @@
+'use client';
+
 import { Box } from '@mui/material';
 
 import Sidebar from 'src/components/sidebar';

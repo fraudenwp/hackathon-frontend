@@ -15,6 +15,7 @@ import {
   Box,
   Chip,
   CircularProgress,
+  IconButton,
   Menu,
   MenuItem,
   ListItemIcon,
@@ -44,6 +45,7 @@ export default function HomeView() {
   const [transcripts, setTranscripts] = useState<TranscriptItem[]>([]);
   const [callError, setCallError] = useState<string | null>(null);
   const [visualUrl, setVisualUrl] = useState<string | null>(null);
+  const [isMuted, setIsMuted] = useState(false);
 
   // Agent selection
   const [agents, setAgents] = useState<AgentItem[]>([]);
@@ -102,6 +104,7 @@ export default function HomeView() {
       setAgentSpeaking(false);
       setProcessingStatus(null);
       setVisualUrl(null);
+      setIsMuted(false);
       return;
     }
 
@@ -199,6 +202,14 @@ export default function HomeView() {
       setCallState('error');
     }
   }, [callState, selectedAgent]);
+
+  const toggleMute = useCallback(async () => {
+    const room = roomRef.current;
+    if (!room) return;
+    const newMuted = !isMuted;
+    await room.localParticipant.setMicrophoneEnabled(!newMuted);
+    setIsMuted(newMuted);
+  }, [isMuted]);
 
   const isConnected = callState === 'connected';
   const isConnecting = callState === 'connecting';
@@ -398,6 +409,57 @@ export default function HomeView() {
             >
               Bağlanıyor…
             </Typography>
+          </Stack>
+        )}
+
+        {/* Controls when connected */}
+        {isConnected && (
+          <Stack direction="row" spacing={2} alignItems="center" sx={{ mt: 2 }}>
+            <IconButton
+              onClick={toggleMute}
+              aria-label={isMuted ? 'Sesi aç' : 'Sesi kapat'}
+              sx={{
+                width: 48,
+                height: 48,
+                bgcolor: isMuted
+                  ? 'rgba(239, 68, 68, 0.15)'
+                  : 'rgba(255, 255, 255, 0.05)',
+                border: '1px solid',
+                borderColor: isMuted
+                  ? 'rgba(239, 68, 68, 0.3)'
+                  : 'rgba(255, 255, 255, 0.08)',
+                color: isMuted ? '#f87171' : '#64748b',
+                transition: 'all 0.2s ease',
+                '&:hover': {
+                  bgcolor: isMuted
+                    ? 'rgba(239, 68, 68, 0.2)'
+                    : 'rgba(255, 255, 255, 0.08)',
+                },
+              }}
+            >
+              <Icon
+                icon={isMuted ? 'solar:microphone-3-bold-duotone' : 'solar:microphone-3-bold'}
+                width={22}
+              />
+            </IconButton>
+
+            <IconButton
+              onClick={handleCall}
+              aria-label="Aramayı sonlandır"
+              sx={{
+                width: 48,
+                height: 48,
+                bgcolor: 'rgba(239, 68, 68, 0.12)',
+                border: '1px solid rgba(239, 68, 68, 0.25)',
+                color: '#f87171',
+                transition: 'all 0.2s ease',
+                '&:hover': {
+                  bgcolor: 'rgba(239, 68, 68, 0.2)',
+                },
+              }}
+            >
+              <Icon icon="solar:phone-bold" width={22} />
+            </IconButton>
           </Stack>
         )}
 

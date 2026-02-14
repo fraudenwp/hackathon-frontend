@@ -16,6 +16,7 @@ export const paths = {
   documents: '/dashboard/documents',
   agents: '/dashboard/agents',
   agentDetail: (id: string) => `/dashboard/agents/${id}`,
+  conversations: '/dashboard/conversations',
   analytics: '/dashboard/analytics',
   // AUTH
   auth: {

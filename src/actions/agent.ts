@@ -67,3 +67,21 @@ export async function getAgentConversations(
   });
   return res.data;
 }
+
+export async function generateConversationSummary(
+  agentId: string,
+  conversationId: string
+): Promise<{ summary: string }> {
+  const res = await axios.post(endpoints.agent.conversationSummary(agentId, conversationId));
+  return res.data;
+}
+
+export async function getAllConversations(
+  page: number = 1,
+  pageSize: number = 20
+): Promise<ConversationPaginatedResponse> {
+  const res = await axios.get(endpoints.conversation.list, {
+    params: { page, page_size: pageSize },
+  });
+  return res.data;
+}

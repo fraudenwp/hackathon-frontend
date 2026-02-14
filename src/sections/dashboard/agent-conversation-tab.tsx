@@ -13,6 +13,7 @@ import {
 import { Icon } from '@iconify/react';
 import {
   Box,
+  Button,
   Card,
   Chip,
   CircularProgress,
@@ -24,7 +25,7 @@ import {
 } from '@mui/material';
 
 import { makeCall, deleteRoom } from 'src/actions/livekit';
-import { getAgentConversations } from 'src/actions/agent';
+import { getAgentConversations, generateConversationSummary } from 'src/actions/agent';
 import type { AgentItem, AgentConversation } from 'src/types/agent';
 import type { MakeCallResponse } from 'src/types/livekit';
 
@@ -52,6 +53,7 @@ export default function AgentConversationTab({ agent }: Props) {
   const [isMuted, setIsMuted] = useState(false);
   const [visualUrl, setVisualUrl] = useState<string | null>(null);
   const [expandedConvId, setExpandedConvId] = useState<string | null>(null);
+  const [generatingSummary, setGeneratingSummary] = useState<string | null>(null);
 
   // Pagination state
   const [conversations, setConversations] = useState<AgentConversation[]>([]);
@@ -201,6 +203,21 @@ export default function AgentConversationTab({ agent }: Props) {
     await room.localParticipant.setMicrophoneEnabled(!newMuted);
     setIsMuted(newMuted);
   }, [isMuted]);
+
+  const handleGenerateSummary = useCallback(async (convId: string) => {
+    try {
+      setGeneratingSummary(convId);
+      const result = await generateConversationSummary(agent.id, convId);
+      // Update local state
+      setConversations((prev) =>
+        prev.map((c) => (c.id === convId ? { ...c, summary: result.summary } : c))
+      );
+    } catch (err: any) {
+      console.error('Summary generation failed:', err);
+    } finally {
+      setGeneratingSummary(null);
+    }
+  }, [agent.id]);
 
   const isConnected = callState === 'connected';
   const isConnecting = callState === 'connecting';
@@ -461,20 +478,97 @@ export default function AgentConversationTab({ agent }: Props) {
                     </Stack>
 
                     <Collapse in={isExpanded}>
-                      <Box
-                        sx={{
-                          mx: 1.5,
-                          mt: 0.75,
-                          mb: 1.5,
-                          p: 1.5,
-                          borderRadius: 1.5,
-                          bgcolor: 'rgba(255, 255, 255, 0.02)',
-                          border: '1px solid rgba(255, 255, 255, 0.04)',
-                          maxHeight: 280,
-                          overflowY: 'auto',
-                        }}
-                      >
-                        {conv.messages.length === 0 ? (
+                      <Box sx={{ mx: 1.5, mt: 0.75, mb: 1.5 }}>
+                        {/* Summary Section */}
+                        {conv.status === 'ended' && (
+                          <Box
+                            sx={{
+                              mb: 1.5,
+                              p: 2,
+                              borderRadius: 2,
+                              bgcolor: 'rgba(99, 102, 241, 0.04)',
+                              border: '1px solid rgba(99, 102, 241, 0.15)',
+                              borderLeft: '3px solid rgba(99, 102, 241, 0.5)',
+                            }}
+                          >
+                            {conv.summary ? (
+                              <Stack spacing={1}>
+                                <Typography
+                                  variant="caption"
+                                  sx={{
+                                    fontWeight: 600,
+                                    color: '#a5b4fc',
+                                    fontSize: '0.75rem',
+                                    textTransform: 'uppercase',
+                                    letterSpacing: '0.05em',
+                                  }}
+                                >
+                                  Bu Oturumda Neler Öğrenildi
+                                </Typography>
+                                <Typography
+                                  variant="body2"
+                                  sx={{
+                                    fontSize: '0.85rem',
+                                    lineHeight: 1.7,
+                                    color: '#e2e8f0',
+                                    whiteSpace: 'pre-line',
+                                  }}
+                                >
+                                  {conv.summary}
+                                </Typography>
+                              </Stack>
+                            ) : (
+                              <Stack direction="row" alignItems="center" spacing={1.5}>
+                                {generatingSummary === conv.id ? (
+                                  <>
+                                    <CircularProgress size={16} sx={{ color: '#a5b4fc' }} />
+                                    <Typography variant="body2" sx={{ fontSize: '0.85rem', color: '#cbd5e1' }}>
+                                      Özet oluşturuluyor...
+                                    </Typography>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Icon icon="mdi:lightbulb-outline" width={18} color="#a5b4fc" />
+                                    <Typography variant="body2" sx={{ flex: 1, fontSize: '0.85rem', color: '#cbd5e1' }}>
+                                      Bu konuşmanın özetini oluştur
+                                    </Typography>
+                                    <Button
+                                      size="small"
+                                      onClick={() => handleGenerateSummary(conv.id)}
+                                      sx={{
+                                        fontSize: '0.75rem',
+                                        textTransform: 'none',
+                                        px: 2,
+                                        py: 0.5,
+                                        bgcolor: 'rgba(99, 102, 241, 0.1)',
+                                        color: '#a5b4fc',
+                                        border: '1px solid rgba(99, 102, 241, 0.2)',
+                                        '&:hover': {
+                                          bgcolor: 'rgba(99, 102, 241, 0.15)',
+                                        },
+                                      }}
+                                    >
+                                      Özet Oluştur
+                                    </Button>
+                                  </>
+                                )}
+                              </Stack>
+                            )}
+                          </Box>
+                        )}
+
+                        {/* Messages Section */}
+                        <Box
+                          sx={{
+                            p: 1.5,
+                            borderRadius: 1.5,
+                            bgcolor: 'rgba(255, 255, 255, 0.02)',
+                            border: '1px solid rgba(255, 255, 255, 0.04)',
+                            maxHeight: 280,
+                            overflowY: 'auto',
+                          }}
+                        >
+                          {conv.messages.length === 0 ? (
                           <Typography
                             variant="body2"
                             color="text.disabled"
@@ -528,6 +622,7 @@ export default function AgentConversationTab({ agent }: Props) {
                             ))}
                           </Stack>
                         )}
+                        </Box>
                       </Box>
                     </Collapse>
 

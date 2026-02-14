@@ -62,10 +62,14 @@ export interface ConversationMessage {
 
 export interface AgentConversation {
   id: string;
+  agent_id?: string | null;
+  agent_name?: string | null;
   room_name: string;
   status: string;
   started_at: string | null;
   ended_at: string | null;
+  total_duration_seconds?: number;
+  summary?: string | null;
   message_count: number;
   messages: ConversationMessage[];
 }

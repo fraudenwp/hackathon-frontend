@@ -78,8 +78,12 @@ export const endpoints = {
     listDocs: (id: string) => `/agent/${id}/documents`,
     byDocument: (docId: string) => `/agent/by-document/${docId}`,
     conversations: (id: string) => `/agent/${id}/conversations`,
+    conversationSummary: (agentId: string, convId: string) => `/agent/${agentId}/conversations/${convId}/summary`,
   },
   analytics: {
     overview: '/analytics/overview',
+  },
+  conversation: {
+    list: '/conversation/',
   },
 };
