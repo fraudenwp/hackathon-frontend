@@ -468,33 +468,6 @@ export default function HomeView() {
           <VisualPanel imageUrl={visualUrl} onClose={() => setVisualUrl(null)} />
         )}
 
-        {/* End call button when connected */}
-        {isConnected && (
-          <Box
-            onClick={handleCall}
-            sx={{
-              mt: 2,
-              width: 44,
-              height: 44,
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              bgcolor: 'rgba(239, 68, 68, 0.12)',
-              border: '1px solid rgba(239, 68, 68, 0.25)',
-              color: '#f87171',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              '&:hover': {
-                bgcolor: 'rgba(239, 68, 68, 0.2)',
-                transform: 'scale(1.08)',
-              },
-            }}
-          >
-            <Icon icon="solar:phone-bold" width={20} />
-          </Box>
-        )}
-
         {callError && (
           <Typography variant="body2" color="error" sx={{ fontSize: '0.8rem', mt: 1 }}>
             {callError}
