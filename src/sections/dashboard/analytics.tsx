@@ -129,9 +129,9 @@ export default function AnalyticsView() {
             <Typography variant="subtitle1" fontWeight={600} sx={{ mb: 2 }}>
               Son 7 Gün
             </Typography>
-            <Stack direction="row" spacing={1} alignItems="flex-end" sx={{ height: 140 }}>
+            <Stack direction="row" spacing={1} alignItems="flex-end" sx={{ height: 160 }}>
               {data.daily_conversations.map((day) => {
-                const height = day.count > 0 ? (day.count / maxDaily) * 100 : 4;
+                const barHeight = day.count > 0 ? Math.round((day.count / maxDaily) * 110) : 4;
                 const dateLabel = new Date(day.date).toLocaleDateString('tr-TR', {
                   weekday: 'short',
                 });
@@ -149,13 +149,17 @@ export default function AnalyticsView() {
                       sx={{
                         width: '100%',
                         maxWidth: 40,
-                        height: `${height}%`,
+                        height: barHeight,
                         minHeight: 4,
                         borderRadius: 1,
-                        bgcolor: 'rgba(255, 255, 255, 0.12)',
-                        transition: 'all 0.3s ease',
+                        bgcolor: day.count > 0
+                          ? 'rgba(99, 102, 241, 0.35)'
+                          : 'rgba(255, 255, 255, 0.06)',
+                        transition: 'height 0.4s ease, background 0.3s ease',
                         '&:hover': {
-                          bgcolor: 'rgba(255, 255, 255, 0.2)',
+                          bgcolor: day.count > 0
+                            ? 'rgba(99, 102, 241, 0.5)'
+                            : 'rgba(255, 255, 255, 0.1)',
                         },
                       }}
                     />
