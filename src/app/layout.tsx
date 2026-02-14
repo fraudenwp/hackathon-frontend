@@ -31,7 +31,7 @@ export default function RootLayout({
         <meta name="apple-mobile-web-app-title" content="resai" />
         <meta name="theme-color" content="#0a0a0f" />
         <link rel="icon" type="image/png" style={{ width: 40, height: 20 }} href="/resai-fav.png" />
-        <link rel="apple-touch-icon" href="/ResAI.PNG" />
+        <link rel="apple-touch-icon" href="/ResAI.png" />
         <link rel="preconnect" href={process.env.NEXT_PUBLIC_HOST_API} />
       </head>
       <body

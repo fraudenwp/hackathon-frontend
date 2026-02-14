@@ -81,7 +81,7 @@ export default function SignInView() {
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
             <Box
               component="img"
-              src="/ResAI.PNG"
+              src="/ResAI.png"
               alt="resai"
               sx={{
                 width: 64,
