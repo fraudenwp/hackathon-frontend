@@ -87,12 +87,11 @@ export default function ConversationsView() {
   };
 
   return (
-    <Stack spacing={3}>
+    <Stack p={3} spacing={3}>
       {/* Header */}
       <Box>
-        <Typography variant="h4" sx={{ mb: 0.5 }}>
-          Konuşma Geçmişi
-        </Typography>
+               <Typography variant="h5">Konuşma Geçmişi</Typography>
+
         <Typography variant="body2" sx={{ color: 'text.secondary' }}>
           Tüm sesli konuşmalarınızın geçmişi ve özetleri
         </Typography>

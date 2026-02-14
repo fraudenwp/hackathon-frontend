@@ -15,7 +15,7 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-
+import Image from 'next/image';
 import { paths } from 'src/routes/paths';
 import { useAuthContext } from 'src/auth/hooks';
 import { signOut } from 'src/auth/context/jwt/action';
@@ -81,17 +81,12 @@ export default function Sidebar() {
       }}
     >
       <Box sx={{ p: 2.5, pb: 2 }}>
-        <Typography
-          variant="h6"
-          fontWeight={800}
-          sx={{
-            color: '#f1f5f9',
-            letterSpacing: '-0.03em',
-            fontSize: '1.15rem',
-          }}
-        >
-          Researcher AI
-        </Typography>
+        <Image
+          src="/resai.png"
+          alt="Logo"
+          width={100}
+          height={30}
+        />  
       </Box>
 
       <List sx={{ px: 1, mt: 0.5 }}>

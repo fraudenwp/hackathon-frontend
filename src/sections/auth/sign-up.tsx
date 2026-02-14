@@ -92,7 +92,7 @@ export default function SignUpView() {
           <Box sx={{ display: 'flex', justifyContent: 'center', mb: 2 }}>
             <Box
               component="img"
-              src="/resai-logo-1.png"
+              src="/resai.png"
               alt="resai"
               sx={{
                 width: 64,
