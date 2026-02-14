@@ -82,7 +82,7 @@ export default function Sidebar() {
     >
       <Box sx={{ p: 2.5, pb: 2 }}>
         <Image
-          src="/resai.png"
+          src="/ResAI.PNG"
           alt="Logo"
           width={100}
           height={30}
